@@ -157,6 +157,26 @@ services:
     networks:
       - traefik_webgateway
 
+  german-teacher:
+    image: "someawesomedockerid/german-teacher:latest"
+    env_file: docker.env
+    ports:
+      - "8003:80"
+    deploy:
+      replicas: 5
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.german-teacher.rule=Host(`german-teacher.coding-fighters.tech`)"
+        - "traefik.http.services.german-teacher.loadbalancer.server.port=80"
+        - "traefik.docker.network=traefik_webgateway"
+        # HTTPS configuration
+        - "traefik.http.routers.german-teacher.tls=true"
+        - "traefik.http.routers.german-teacher.tls.certresolver=letsencrypt"
+        - "traefik.http.routers.german-teacher.entrypoints=websecure"
+    restart: on-failure
+    networks:
+      - traefik_webgateway
+
   grafana:
     image: grafana/grafana:latest
     volumes:
