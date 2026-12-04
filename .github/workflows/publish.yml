@@ -75,30 +75,6 @@ jobs:
           script: |
             echo "MONGO_URI=${{ secrets.MONGO_URI }}" > docker.env
             echo "GAME_API=${{ secrets.GAME_API }}" >> docker.env
-            echo "INVOICER_DATABASE_URL=${{ secrets.INVOICER_DATABASE_URL }}" >> docker.env
-            echo "INVOICER_TOKEN_HASH_SECRET=${{ secrets.INVOICER_TOKEN_HASH_SECRET }}" >> docker.env
-            echo "INVOICER_LOG_FILE=${{ secrets.INVOICER_LOG_FILE }}" >> docker.env
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login --username "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-            docker pull someawesomedockerid/invoicer:latest
             docker service rm $(docker service ls -q)
             docker stack deploy -c docker-compose.yml coding-fighters
-            MAX_ATTEMPTS=150
-            ATTEMPT=0
-            while true; do
-              INVOICER_CONTAINER=$(docker ps --filter "label=com.docker.swarm.service.name=coding-fighters_invoicer" --filter "status=running" -q | head -n 1)
-              if [ -z "$INVOICER_CONTAINER" ]; then
-                sleep 2
-                continue
-              fi
-
-              if docker exec "$INVOICER_CONTAINER" invoicer migrate; then
-                break
-              fi
-
-              ATTEMPT=$((ATTEMPT + 1))
-              if [ "$ATTEMPT" -ge "$MAX_ATTEMPTS" ]; then
-                echo "invoicer migration did not succeed after $MAX_ATTEMPTS attempts"
-                exit 1
-              fi
-              sleep 2
-            done
